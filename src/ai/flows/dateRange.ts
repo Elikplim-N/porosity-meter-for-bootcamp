@@ -1,8 +1,8 @@
+'use server';
 import { ai } from '@/ai/genkit';
-import { defineFlow } from 'genkit/flow';
 import { z } from 'zod';
 
-export const dateRangeFlow = defineFlow(
+export const dateRangeFlow = ai.defineFlow(
   {
     name: 'dateRangeFlow',
     inputSchema: z.string(),
@@ -26,8 +26,8 @@ Examples:
 - "yesterday": from should be the start of yesterday, to should be the end of yesterday.
 - "the month of June": from should be the start of June 1st of the current year, to should be the end of June 30th.
 `,
-      format: 'json',
       output: {
+        format: 'json',
         schema: z.object({
           from: z.string().describe('The start of the date range in ISO 8601 format'),
           to: z.string().describe('The end of the date range in ISO 8601 format'),
@@ -35,7 +35,7 @@ Examples:
       },
     });
 
-    const output = llmResponse.output();
+    const output = llmResponse.output;
     if (!output) {
       throw new Error('AI failed to generate a date range.');
     }
