@@ -13,15 +13,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import FirebaseConfig from "./firebase-config";
 import DateRangeFilter from "./date-range-filter";
 import type { SensorData } from "@/lib/types";
 
 interface DashboardHeaderProps {
   projectId: string;
   isConnected: boolean;
-  isConnecting: boolean;
-  onConnect: (projectId: string) => void;
   onClearData: () => void;
   onDateRangeChange: (range: { from: Date; to: Date } | null) => void;
   dataToExport: SensorData[];
@@ -30,8 +27,6 @@ interface DashboardHeaderProps {
 export default function DashboardHeader({
   projectId,
   isConnected,
-  isConnecting,
-  onConnect,
   onClearData,
   onDateRangeChange,
   dataToExport,
@@ -71,12 +66,6 @@ export default function DashboardHeader({
       </div>
 
       <div className="flex flex-col sm:flex-row items-center gap-2">
-        <FirebaseConfig
-          initialProjectId={projectId}
-          isConnected={isConnected}
-          isConnecting={isConnecting}
-          onConnect={onConnect}
-        />
         <div className="w-full sm:w-auto flex items-center gap-2">
           <DateRangeFilter onDateRangeChange={onDateRangeChange} disabled={!isConnected} />
           

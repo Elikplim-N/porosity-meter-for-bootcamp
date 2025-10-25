@@ -12,13 +12,37 @@ import DataCharts from "./data-charts";
 import DataTable from "./data-table";
 import { Skeleton } from "@/components/ui/skeleton";
 
+const FIREBASE_PROJECT_ID = "firesys-3pqvt";
+
 export default function PorosityMeterDashboard() {
-  const [projectId, setProjectId] = useState("");
-  const [isConnecting, setIsConnecting] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(true);
   const [isConnected, setIsConnected] = useState(false);
   const [allData, setAllData] = useState<SensorData[]>([]);
   const [dateRange, setDateRange] = useState<{ from: Date; to: Date } | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const connectToFirebase = async () => {
+      setIsConnecting(true);
+      const success = await firebaseService.connect(FIREBASE_PROJECT_ID);
+      setIsConnecting(false);
+      setIsConnected(success);
+      if (success) {
+        toast({
+          title: "Connection Successful",
+          description: `Connected to project: ${FIREBASE_PROJECT_ID}`,
+        });
+      } else {
+        toast({
+          title: "Connection Failed",
+          description: "Could not connect to Firebase. Please check your connection or project setup.",
+          variant: "destructive",
+        });
+      }
+    };
+    
+    connectToFirebase();
+  }, [toast]);
 
   useEffect(() => {
     if (isConnected) {
@@ -29,34 +53,6 @@ export default function PorosityMeterDashboard() {
       };
     }
   }, [isConnected]);
-
-  const handleConnect = async (newProjectId: string) => {
-    if (!newProjectId) {
-      toast({
-        title: "Project ID Required",
-        description: "Please enter a Firebase Project ID to connect.",
-        variant: "destructive",
-      });
-      return;
-    }
-    setIsConnecting(true);
-    setProjectId(newProjectId);
-    const success = await firebaseService.connect(newProjectId);
-    setIsConnecting(false);
-    setIsConnected(success);
-    if (success) {
-      toast({
-        title: "Connection Successful",
-        description: `Connected to project: ${newProjectId}`,
-      });
-    } else {
-      toast({
-        title: "Connection Failed",
-        description: "Could not connect. Please check the project ID.",
-        variant: "destructive",
-      });
-    }
-  };
 
   const handleClearData = async () => {
     await firebaseService.clearAllData();
@@ -96,21 +92,14 @@ export default function PorosityMeterDashboard() {
   return (
     <div className="flex flex-col gap-8 p-4 md:p-8">
       <DashboardHeader
-        projectId={projectId}
+        projectId={FIREBASE_PROJECT_ID}
         isConnected={isConnected}
-        isConnecting={isConnecting}
-        onConnect={handleConnect}
         onClearData={handleClearData}
         onDateRangeChange={handleDateRangeChange}
         dataToExport={filteredData}
       />
 
-      {!isConnected ? (
-        <div className="flex flex-col items-center justify-center text-center p-16 border-2 border-dashed rounded-xl">
-            <h2 className="text-2xl font-bold">Welcome to PorosityMeter</h2>
-            <p className="text-muted-foreground mt-2">Enter your Firebase Project ID above to view your sensor data.</p>
-        </div>
-      ) : isConnecting || (isConnected && allData.length === 0) ? (
+      {isConnecting ? (
         <div className="space-y-8">
           <div className="grid gap-4 md:grid-cols-3">
             <Skeleton className="h-32 rounded-xl" />
@@ -121,6 +110,11 @@ export default function PorosityMeterDashboard() {
             <Skeleton className="h-80 rounded-xl" />
             <Skeleton className="h-80 rounded-xl" />
           </div>
+        </div>
+      ) : !isConnected ? (
+         <div className="flex flex-col items-center justify-center text-center p-16 border-2 border-dashed rounded-xl">
+            <h2 className="text-2xl font-bold">Connection Failed</h2>
+            <p className="text-muted-foreground mt-2">Could not connect to Firebase. Please check your project configuration.</p>
         </div>
       ) : (
         <>
